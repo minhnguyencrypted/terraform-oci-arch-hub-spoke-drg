@@ -55,11 +55,9 @@ variable "spoke_vcns" {
     spoke_cidr_block   = string
     spoke_dns_label    = string
     spoke_subnets = map(object({
-      subnet_display_name               = string
-      subnet_cidr_block                 = string
-      subnet_dns_label                  = string
-      subnet_prohibit_internet_ingress  = optional(bool, true)
-      subnet_prohibit_public_ip_on_vnic = optional(bool, true)
+      subnet_display_name = string
+      subnet_cidr_block   = string
+      subnet_dns_label    = string
     }))
   }))
   default = {}

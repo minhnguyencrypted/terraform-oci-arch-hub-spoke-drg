@@ -44,6 +44,6 @@ resource "oci_core_subnet" "spoke_subnets" {
   compartment_id             = var.network_compartment_id
   vcn_id                     = oci_core_vcn.spokes[each.value.spoke_key].id
   display_name               = each.value.display_name
-  prohibit_internet_ingress  = each.value.prohibit_internet_ingress
-  prohibit_public_ip_on_vnic = each.value.prohibit_public_ip_on_vnic
+  prohibit_internet_ingress  = true
+  prohibit_public_ip_on_vnic = true
 }
