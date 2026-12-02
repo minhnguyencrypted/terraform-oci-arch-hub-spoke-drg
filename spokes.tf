@@ -4,14 +4,12 @@
 locals {
   spoke_subnets = flatten([
     for spoke_key, spoke in var.spoke_vcns : [
-      for subnet_key, subnet in spoke.subnets : {
-        spoke_key                  = spoke_key
-        subnet_key                 = subnet_key
-        spoke_id                   = oci_core_vcn.spokes[spoke_key].id
-        cidr_block                 = subnet.cidr_block
-        display_name               = subnet.subnet_display_name
-        prohibit_internet_ingress  = subnet.subnet_prohibit_internet_ingress
-        prohibit_public_ip_on_vnic = subnet.subnet_prohibit_public_ip_on_vnic
+      for subnet_key, subnet in spoke.spoke_subnets : {
+        spoke_key    = spoke_key
+        subnet_key   = subnet_key
+        spoke_id     = oci_core_vcn.spokes[spoke_key].id
+        cidr_block   = subnet.subnet_cidr_block
+        display_name = subnet.subnet_display_name
       }
     ]
   ])
