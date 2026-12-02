@@ -6,6 +6,11 @@ output "hub_vcn_id" {
   value       = oci_core_vcn.hub.id
 }
 
+output "hub_subnet_ids" {
+  description = "Map of OCIDs of the Hub VCN's subnets"
+  value       = { for key in keys(var.hub_subnets) : key => oci_core_subnet.hub_subnets[key].id }
+}
+
 output "spoke_vcn_ids" {
   description = "Map of OCIDs of the Spoke VCNs"
   value       = { for key in keys(var.spoke_vcns) : key => oci_core_vcn.spokes[key].id }
