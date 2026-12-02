@@ -6,6 +6,12 @@ variable "network_compartment_id" {
   type        = string
 }
 
+variable "drg_display_name" {
+  description = "Display name for the Hub VCN's Dynamic Routing Gateway"
+  type        = string
+  default     = "drg"
+}
+
 variable "hub_natgw_display_name" {
   description = "Display name for the Hub VCN's NAT Gateway"
   type        = string
