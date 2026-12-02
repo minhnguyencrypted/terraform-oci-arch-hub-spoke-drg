@@ -1,99 +1,60 @@
-## Copyright (c) 2022, Oracle and/or its affiliates. 
+## Copyright © 2020, Oracle and/or its affiliates. 
 ## All rights reserved. The Universal Permissive License (UPL), Version 1.0 as shown at http://oss.oracle.com/licenses/upl
 
-variable "region" {}
-variable "fingerprint" {}      
-variable "user_ocid" {}        
-variable "private_key_path" {} 
-variable "tenancy_ocid" {}
-variable "compartment_ocid" {}
-
-variable "availability_domain_name" {
-  default = ""
+variable "network_compartment_id" {
+  description = "OCID of the compartment for Network resources"
+  type        = string
 }
 
-variable "availability_domain_number" {
-  default = 0
+variable "hub_natgw_display_name" {
+  description = "Display name for the Hub VCN's NAT Gateway"
+  type        = string
+  default     = "nat-gateway"
 }
 
-variable "release" {
-  description = "Reference Architecture Release (OCI Architecture Center)"
-  default     = "1.3"
+variable "hub_cidr_block" {
+  description = "CIDR Block for the Hub VCN"
+  type        = string
+  default     = "10.0.0.0/16"
+}
+variable "hub_dns_label" {
+  description = "DNS Label for the Hub VCN"
+  type        = string
+  default     = "hubvcn"
 }
 
-variable "igw_display_name" {
-  default = "internet-gateway"
+variable "hub_display_name" {
+  description = "Display name for the Hub VCN"
+  type        = string
+  default     = "hub_vcn"
 }
 
-
-variable "drg01_display_name" {
-  default = "DRG01"
+variable "hub_subnets" {
+  description = "Map of subnets to create in Hub VCN"
+  type = map(object({
+    subnet_display_name               = string
+    subnet_cidr_block                 = string
+    subnet_dns_label                  = string
+    subnet_prohibit_internet_ingress  = optional(bool, true)
+    subnet_prohibit_public_ip_on_vnic = optional(bool, true)
+  }))
 }
 
-variable "drg01_dmz_attachment_display_name" {
-  default = "DRG01_dmz Attachment"
-}
-
-variable "drg01_spoke01_attachment_display_name" {
-  default = "DRG01_SPOKE01 Attachment"
-}
-
-variable "drg01_spoke02_attachment_display_name" {
-  default = "DRG01_SPOKE02 Attachment"
-}
-
-variable "dmz_vcn_cidr_block" {
-  default = "10.0.0.0/16"
-}
-variable "dmz_vcn_dns_label" {
-  default = "dmzvcn"
-}
-variable "dmz_vcn_display_name" {
-  default = "dmz_vcn"
-}
-
-variable "dmz_subnet_pub01_cidr_block" {
-  default = "10.0.0.0/24"
-}
-
-variable "dmz_subnet_pub01_display_name" {
-  default = "dmz_subnet_pub01"
-}
-
-# spoke01
-variable "spoke01_vcn_cidr_block" {
-  default = "10.10.0.0/16"
-}
-variable "spoke01_vcn_dns_label" {
-  default = "spoke01vcn"
-}
-variable "spoke01_vcn_display_name" {
-  default = "spoke01_vcn"
-}
-variable "spoke01_subnet_priv01_cidr_block" {
-  default = "10.10.0.0/24"
-}
-variable "spoke01_subnet_priv01_display_name" {
-  default = "spoke01_subnet_priv01"
-}
-
-# spoke02
-variable "spoke02_vcn_cidr_block" {
-  default = "10.20.0.0/16"
-}
-variable "spoke02_vcn_dns_label" {
-  default = "spoke02vcn"
-}
-variable "spoke02_vcn_display_name" {
-  default = "spoke02_vcn"
-}
-
-variable "spoke02_subnet_priv01_cidr_block" {
-  default = "10.20.0.0/24"
-}
-
-variable "spoke02_subnet_priv01_display_name" {
-  default = "spoke02_subnet_priv01"
+# Spoke VCNs
+variable "spoke_vcns" {
+  description = "Map of Spoke VCN configurations"
+  type = map(object({
+    spoke_display_name = string
+    spoke_cidr_block   = string
+    spoke_dns_label    = string
+    spoke_subnets = map(object({
+      subnet_display_name               = string
+      subnet_cidr_block                 = string
+      subnet_dns_label                  = string
+      subnet_prohibit_internet_ingress  = optional(bool, true)
+      subnet_prohibit_public_ip_on_vnic = optional(bool, true)
+    }))
+  }))
 }
 
 variable "instance_os" {
@@ -103,11 +64,12 @@ variable "instance_os" {
 
 variable "linux_os_version" {
   description = "Operating system version for all Linux instances"
-  default = "9"
+  #  default     = "7.9"
+  default = "8"
 }
 
 variable "InstanceShape" {
-  default = "VM.Standard.E4.Flex"
+  default = "VM.Standard.E3.Flex"
 }
 
 variable "InstanceFlexShapeOCPUS" {
@@ -123,11 +85,11 @@ variable "ssh_public_key" {
 }
 
 variable "deploy_spoke01_instance" {
-  default = true ### revert to false
+  default = false
 }
 
 variable "InstanceShapeSpoke01" {
-  default = "VM.Standard.E4.Flex"
+  default = "VM.Standard.E3.Flex"
 }
 
 variable "InstanceFlexShapeOCPUSSpoke01" {
@@ -139,11 +101,11 @@ variable "InstanceFlexShapeMemorySpoke01" {
 }
 
 variable "deploy_spoke02_instance" {
-  default = true ### revert to false
+  default = false
 }
 
 variable "InstanceShapeSpoke02" {
-  default = "VM.Standard.E4.Flex"
+  default = "VM.Standard.E3.Flex"
 }
 
 variable "InstanceFlexShapeOCPUSSpoke02" {
@@ -158,8 +120,7 @@ variable "InstanceFlexShapeMemorySpoke02" {
 locals {
   compute_flexible_shapes = [
     "VM.Standard.E3.Flex",
-    "VM.Standard.E4.Flex",
-    "VM.Standard.A1.Flex"
+    "VM.Standard.E4.Flex"
   ]
 }
 
@@ -168,5 +129,4 @@ locals {
   is_flexible_node_shape         = contains(local.compute_flexible_shapes, var.InstanceShape)
   is_flexible_node_shape_spoke01 = contains(local.compute_flexible_shapes, var.InstanceShapeSpoke01)
   is_flexible_node_shape_spoke02 = contains(local.compute_flexible_shapes, var.InstanceShapeSpoke02)
-  availability_domain_name       = var.availability_domain_name == "" ? lookup(data.oci_identity_availability_domains.ADs.availability_domains[var.availability_domain_number], "name") : var.availability_domain_name
 }
