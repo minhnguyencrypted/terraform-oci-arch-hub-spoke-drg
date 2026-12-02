@@ -38,7 +38,7 @@ resource "oci_core_default_route_table" "hub_default_route_table" {
     for_each = var.spoke_vcns
     iterator = spoke
     content {
-      network_entity_id = oci_core_drg.drg01.id
+      network_entity_id = oci_core_drg.drg.id
       destination       = oci_core_vcn.spokes[spoke.key].cidr_block
       destination_type  = "CIDR_BLOCK"
     }

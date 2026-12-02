@@ -30,7 +30,7 @@ resource "oci_core_default_route_table" "spoke_default_route_tables" {
   for_each                   = var.spoke_vcns
   manage_default_resource_id = oci_core_vcn.spokes[each.key].default_route_table_id
   route_rules {
-    network_entity_id = oci_core_drg.drg01.id
+    network_entity_id = oci_core_drg.drg.id
     destination       = "0.0.0.0/0"
     destination_type  = "CIDR_BLOCK"
   }
@@ -42,7 +42,7 @@ resource "oci_core_subnet" "spoke_subnets" {
   })
   cidr_block                 = each.value.cidr_block
   compartment_id             = var.network_compartment_id
-  vcn_id                     = oci_core_vcn.spoke01.id
+  vcn_id                     = oci_core_vcn.spokes[each.value.spoke_key].id
   display_name               = each.value.display_name
   prohibit_internet_ingress  = each.value.prohibit_internet_ingress
   prohibit_public_ip_on_vnic = each.value.prohibit_public_ip_on_vnic
