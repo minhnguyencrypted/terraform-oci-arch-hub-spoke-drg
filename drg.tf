@@ -16,5 +16,5 @@ resource "oci_core_drg_attachment" "spoke_attachments" {
   for_each     = var.spoke_vcns
   drg_id       = oci_core_drg.drg.id
   vcn_id       = oci_core_vcn.spokes[each.key].id
-  display_name = "drg-${each.value.spoke_display_name}-attachment"
+  display_name = "drg-${each.key}-attachment"
 }
