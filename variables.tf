@@ -44,6 +44,7 @@ variable "hub_subnets" {
     subnet_prohibit_internet_ingress  = optional(bool, true)
     subnet_prohibit_public_ip_on_vnic = optional(bool, true)
   }))
+  default = {}
 }
 
 # Spoke VCNs
@@ -61,5 +62,6 @@ variable "spoke_vcns" {
       subnet_prohibit_public_ip_on_vnic = optional(bool, true)
     }))
   }))
+  default = {}
 }
 
