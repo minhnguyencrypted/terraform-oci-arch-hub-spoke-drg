@@ -23,7 +23,7 @@ resource "oci_core_vcn" "spokes" {
   display_name   = each.value.spoke_display_name
 }
 
-#Default route table spoke01
+#Default route table for spokes
 resource "oci_core_default_route_table" "spoke_default_route_tables" {
   for_each                   = var.spoke_vcns
   manage_default_resource_id = oci_core_vcn.spokes[each.key].default_route_table_id
@@ -44,4 +44,42 @@ resource "oci_core_subnet" "spoke_subnets" {
   display_name               = each.value.display_name
   prohibit_internet_ingress  = true
   prohibit_public_ip_on_vnic = true
+}
+
+# Default Security List for spokes
+resource "oci_core_default_security_list" "spoke_default_security_lists" {
+  for_each = var.spoke_vcns
+  #Required
+  compartment_id             = var.network_compartment_id
+  manage_default_resource_id = oci_core_vcn.spokes[each.key].default_security_list_id
+
+  egress_security_rules {
+    destination      = "0.0.0.0/0"
+    destination_type = "CIDR_BLOCK"
+    stateless        = false
+    protocol         = "all"
+    description      = "Default rule allows all egress traffic"
+  }
+  ingress_security_rules {
+    protocol    = "1"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    stateless   = false
+    description = "Default rule allows all ingress ICMP type 3, code 4: Destination Unreachable: Fragmentation Needed and Don't Fragment was Set"
+
+    icmp_options {
+      type = "3"
+      code = "4"
+    }
+  }
+  ingress_security_rules {
+    protocol    = "1"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    stateless   = false
+    description = "Default rule allows all ingress ICMP type 3: Destination Unreachable"
+    icmp_options {
+      type = "3"
+    }
+  }
 }

@@ -44,3 +44,40 @@ resource "oci_core_default_route_table" "hub_default_route_table" {
     }
   }
 }
+
+# Default security list for Hub VCN
+resource "oci_core_default_security_list" "hub_default_security_lists" {
+  #Required
+  compartment_id             = var.network_compartment_id
+  manage_default_resource_id = oci_core_vcn.hub.default_security_list_id
+
+  egress_security_rules {
+    destination      = "0.0.0.0/0"
+    destination_type = "CIDR_BLOCK"
+    stateless        = false
+    protocol         = "all"
+    description      = "Default rule allows all egress traffic"
+  }
+  ingress_security_rules {
+    protocol    = "1"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    stateless   = false
+    description = "Default rule allows all ingress ICMP type 3, code 4: Destination Unreachable: Fragmentation Needed and Don't Fragment was Set"
+
+    icmp_options {
+      type = "3"
+      code = "4"
+    }
+  }
+  ingress_security_rules {
+    protocol    = "1"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    stateless   = false
+    description = "Default rule allows all ingress ICMP type 3: Destination Unreachable"
+    icmp_options {
+      type = "3"
+    }
+  }
+}
