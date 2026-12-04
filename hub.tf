@@ -1,6 +1,8 @@
 ## Copyright (c) 2022, Oracle and/or its affiliates. 
 ## All rights reserved. The Universal Permissive License (UPL), Version 1.0 as shown at http://oss.oracle.com/licenses/upl
 
+data "oci_core_services" "all_sin_services" {}
+
 resource "oci_core_vcn" "hub" {
   cidr_block     = var.hub_cidr_block
   dns_label      = var.hub_dns_label
@@ -26,13 +28,19 @@ resource "oci_core_subnet" "hub_subnets" {
   prohibit_public_ip_on_vnic = each.value.subnet_prohibit_public_ip_on_vnic
 }
 
-#Default route table dmz
+#Default route table Hub
 resource "oci_core_default_route_table" "hub_default_route_table" {
   manage_default_resource_id = oci_core_vcn.hub.default_route_table_id
   route_rules {
     network_entity_id = oci_core_nat_gateway.hub_natgw.id
     destination       = "0.0.0.0/0"
     destination_type  = "CIDR_BLOCK"
+  }
+  route_rules {
+    network_entity_id = oci_core_service_gateway.hub_service_gateway.id
+    description       = "Service route to Service gateway"
+    destination       = data.oci_core_services.all_sin_services.services[0].cidr_block
+    destination_type  = "SERVICE_CIDR_BLOCK"
   }
   dynamic "route_rules" {
     for_each = var.spoke_vcns
@@ -80,4 +88,15 @@ resource "oci_core_default_security_list" "hub_default_security_lists" {
       type = "3"
     }
   }
+}
+
+# Hub Service Gateway 
+resource "oci_core_service_gateway" "hub_service_gateway" {
+  compartment_id = var.network_compartment_id
+  services {
+    #Required
+    service_id = data.oci_core_services.all_sin_services.services[0].id
+  }
+  vcn_id       = oci_core_vcn.hub.id
+  display_name = "hub-service-gateway"
 }
