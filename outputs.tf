@@ -26,3 +26,8 @@ output "spoke_subnet_ids" {
     }
   }
 }
+
+output "service_cidr_block" {
+  description = "CIDR Block of the OCI Service Gateway service"
+  value       = data.oci_core_services.all_sin_services.services[0].cidr_block
+}
