@@ -24,6 +24,7 @@ resource "oci_core_subnet" "hub_subnets" {
   compartment_id             = var.network_compartment_id
   vcn_id                     = oci_core_vcn.hub.id
   display_name               = each.value.subnet_display_name
+  dns_label                  = each.value.subnet_dns_label
   prohibit_internet_ingress  = each.value.subnet_prohibit_internet_ingress
   prohibit_public_ip_on_vnic = each.value.subnet_prohibit_public_ip_on_vnic
 }

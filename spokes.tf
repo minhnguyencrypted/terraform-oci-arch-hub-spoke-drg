@@ -10,6 +10,7 @@ locals {
         spoke_id     = oci_core_vcn.spokes[spoke_key].id
         cidr_block   = subnet.subnet_cidr_block
         display_name = subnet.subnet_display_name
+        dns_label    = subnet.subnet_dns_label
       }
     ]
   ])
@@ -42,6 +43,7 @@ resource "oci_core_subnet" "spoke_subnets" {
   compartment_id             = var.network_compartment_id
   vcn_id                     = oci_core_vcn.spokes[each.value.spoke_key].id
   display_name               = each.value.display_name
+  dns_label                  = each.value.dns_label
   prohibit_internet_ingress  = true
   prohibit_public_ip_on_vnic = true
 }
