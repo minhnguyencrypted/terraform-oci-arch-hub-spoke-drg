@@ -1,6 +1,11 @@
 ## Copyright (c) 2022, Oracle and/or its affiliates. 
 ## All rights reserved. The Universal Permissive License (UPL), Version 1.0 as shown at http://oss.oracle.com/licenses/upl
 
+variable "hub_igw_display_name" {
+  description = "Display name for the Hub Internet Gateway"
+  type        = string
+}
+
 data "oci_core_services" "all_sin_services" {}
 
 resource "oci_core_vcn" "hub" {
@@ -8,6 +13,13 @@ resource "oci_core_vcn" "hub" {
   dns_label      = var.hub_dns_label
   compartment_id = var.network_compartment_id
   display_name   = var.hub_display_name
+}
+
+resource "oci_core_internet_gateway" "hub_igw" {
+  compartment_id = var.network_compartment_id
+  vcn_id         = oci_core_vcn.hub.id
+
+  display_name = var.hub_igw_display_name
 }
 
 resource "oci_core_nat_gateway" "hub_natgw" {
