@@ -132,3 +132,30 @@ resource "oci_core_route_table" "hub_route_table_drg_attachment" {
     }
   }
 }
+
+#Default route table Hub
+resource "oci_core_default_route_table" "hub_default_route_table" {
+  manage_default_resource_id = oci_core_vcn.hub.default_route_table_id
+  route_rules {
+    network_entity_id = local.opnsense_primary_private_ip_id
+    description       = "Default route via OPNsense Firewall"
+    destination       = "0.0.0.0/0"
+    destination_type  = "CIDR_BLOCK"
+  }
+  route_rules {
+    network_entity_id = oci_core_service_gateway.hub_service_gateway.id
+    description       = "Service route to Service gateway"
+    destination       = data.oci_core_services.all_sin_services.services[0].cidr_block
+    destination_type  = "SERVICE_CIDR_BLOCK"
+  }
+  dynamic "route_rules" {
+    for_each = var.spoke_vcns
+    iterator = spoke
+    content {
+      network_entity_id = oci_core_drg.drg.id
+      destination       = oci_core_vcn.spokes[spoke.key].cidr_block
+      destination_type  = "CIDR_BLOCK"
+      description       = "Route rule to ${spoke.value.spoke_display_name} Spoke VCN"
+    }
+  }
+}
