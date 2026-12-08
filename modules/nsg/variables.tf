@@ -20,17 +20,17 @@ variable "nsg_rules" {
     source           = optional(string, null)
     source_type      = optional(string, null)
     icmp_options = optional(object({
-      type = string
-      code = string
+      type = optional(string)
+      code = optional(string)
     }))
     port_ranges = optional(object({
       destination_range = optional(object({
-        max = string
-        min = string
+        max = optional(string)
+        min = optional(string)
       }), null)
       source_range = optional(object({
-        max = string
-        min = string
+        max = optional(string)
+        min = optional(string)
       }), null)
     }), null)
     }
