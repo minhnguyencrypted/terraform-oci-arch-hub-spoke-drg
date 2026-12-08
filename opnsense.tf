@@ -44,6 +44,11 @@ variable "opnsense_private_ip" {
   type        = string
 }
 
+variable "opnsense_public_subnet_private_ip" {
+  description = "Private IP for the OPNsense instance's VNIC in public subnet"
+  type        = string
+}
+
 resource "oci_core_instance" "opnsense" {
   compartment_id      = var.network_compartment_id
   availability_domain = data.oci_identity_availability_domains.these.availability_domains[0].name
@@ -64,13 +69,13 @@ resource "oci_core_instance" "opnsense" {
   }
 
   create_vnic_details {
-    subnet_id = oci_core_subnet.hub_subnets["private"].id
-    #     nsg_ids          = var.nsg_ids
+    subnet_id              = oci_core_subnet.hub_subnets["private"].id
     assign_public_ip       = false
     private_ip             = var.opnsense_private_ip
     display_name           = "${var.opnsense_instance_display_name}-private-vnic"
     skip_source_dest_check = true
     hostname_label         = "opnsense-fw"
+    nsg_ids                = [module.hub_opnsense_private_nsg.nsg_id]
   }
 }
 
@@ -79,11 +84,17 @@ resource "oci_core_vnic_attachment" "opnsense_public_vnic" {
   instance_id  = oci_core_instance.opnsense.id
   display_name = "${var.opnsense_instance_display_name}-public-vnic"
   create_vnic_details {
-    subnet_id = oci_core_subnet.hub_subnets["public"].id
-    #     nsg_ids          = var.nsg_ids
+    subnet_id        = oci_core_subnet.hub_subnets["public"].id
     assign_public_ip = true
+    private_ip       = var.opnsense_public_subnet_private_ip
     display_name     = "${var.opnsense_instance_display_name}-public-vnic"
     hostname_label   = "opnsense-fw"
+    nsg_ids          = [module.hub_opnsense_public_nsg.nsg_id]
   }
+}
 
+# Outputs 
+output "opnsense_instance_id" {
+  description = "OCID of the OPNsense instance"
+  value       = oci_core_instance.opnsense.id
 }
