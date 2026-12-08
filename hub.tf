@@ -41,32 +41,6 @@ resource "oci_core_subnet" "hub_subnets" {
   prohibit_public_ip_on_vnic = each.value.subnet_prohibit_public_ip_on_vnic
 }
 
-#Default route table Hub
-resource "oci_core_default_route_table" "hub_default_route_table" {
-  manage_default_resource_id = oci_core_vcn.hub.default_route_table_id
-  route_rules {
-    network_entity_id = oci_core_nat_gateway.hub_natgw.id
-    destination       = "0.0.0.0/0"
-    destination_type  = "CIDR_BLOCK"
-  }
-  route_rules {
-    network_entity_id = oci_core_service_gateway.hub_service_gateway.id
-    description       = "Service route to Service gateway"
-    destination       = data.oci_core_services.all_sin_services.services[0].cidr_block
-    destination_type  = "SERVICE_CIDR_BLOCK"
-  }
-  dynamic "route_rules" {
-    for_each = var.spoke_vcns
-    iterator = spoke
-    content {
-      network_entity_id = oci_core_drg.drg.id
-      destination       = oci_core_vcn.spokes[spoke.key].cidr_block
-      destination_type  = "CIDR_BLOCK"
-      description       = "Route rule to ${spoke.value.spoke_display_name} Spoke VCN"
-    }
-  }
-}
-
 # Default security list for Hub VCN
 resource "oci_core_default_security_list" "hub_default_security_lists" {
   #Required
