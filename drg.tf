@@ -11,6 +11,10 @@ resource "oci_core_drg_attachment" "hub_attachment" {
   vcn_id             = oci_core_vcn.hub.id
   display_name       = "drg-hub-attachment"
   drg_route_table_id = oci_core_drg_route_table.drg_hub_route_table.id
+  network_details {
+    route_table_id = oci_core_route_table.hub_route_table_drg_attachment.id
+    type           = "VCN"
+  }
 }
 
 resource "oci_core_drg_attachment" "spoke_attachments" {

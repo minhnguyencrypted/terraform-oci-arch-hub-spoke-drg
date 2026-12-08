@@ -110,7 +110,12 @@ resource "oci_core_route_table" "hub_public_subnet_route_table" {
   }
 }
 
-# VCN Route table for Hub attachment
+resource "oci_core_route_table_attachment" "public_subnet_route_table_attachment" {
+  subnet_id      = oci_core_subnet.hub_subnets["public"].id
+  route_table_id = oci_core_route_table.hub_public_subnet_route_table.id
+}
+
+# Hub VCN Route table for DRG attachment
 resource "oci_core_route_table" "hub_route_table_drg_attachment" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
@@ -120,6 +125,12 @@ resource "oci_core_route_table" "hub_route_table_drg_attachment" {
     description       = "Default route via OPNsense Firewall"
     destination       = "0.0.0.0/0"
     destination_type  = "CIDR_BLOCK"
+  }
+  route_rules {
+    network_entity_id = oci_core_service_gateway.hub_service_gateway.id
+    description       = "Service route via Service gateway"
+    destination       = data.oci_core_services.all_sin_services.services[0].cidr_block
+    destination_type  = "SERVICE_CIDR_BLOCK"
   }
   dynamic "route_rules" {
     for_each = var.spoke_vcns
