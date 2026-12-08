@@ -1,29 +1,12 @@
 locals {
-  opnsense_primary_vnic_id = one([
-    for id, v in data.oci_core_vnic.opnsense_vnic_details :
-    id if v.is_primary
-  ])
   opnsense_primary_private_ip_id = data.oci_core_private_ips.opnsense_private_ips.private_ips[0].id
-}
-
-data "oci_core_vnic_attachments" "opnsense_vnics" {
-  compartment_id = var.network_compartment_id
-  instance_id    = oci_core_instance.opnsense.id
-}
-
-data "oci_core_vnic" "opnsense_vnic_details" {
-  for_each = {
-    for att in data.oci_core_vnic_attachments.opnsense_vnics.vnic_attachments :
-    att.vnic_id => att.vnic_id
-    if att.state == "ATTACHED"
-  }
-
-  vnic_id = each.value
 }
 
 // List Private IPs
 data "oci_core_private_ips" "opnsense_private_ips" {
-  vnic_id = local.opnsense_primary_vnic_id
+  subnet_id  = oci_core_subnet.hub_subnets["private"].id
+  ip_address = var.opnsense_private_ip
+  depends_on = [oci_core_instance.opnsense]
 }
 
 variable "drg_spoke_route_table_display_name" {
