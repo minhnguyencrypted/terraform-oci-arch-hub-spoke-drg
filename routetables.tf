@@ -41,14 +41,14 @@ resource "oci_core_drg_route_table" "drg_hub_route_table" {
 
 }
 
-# Hub private private route table
+# Hub private subnet route table
 resource "oci_core_route_table" "hub_private_subnet_route_table" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
   display_name   = "hub-private-subnet-route-table"
   route_rules {
-    network_entity_id = oci_core_nat_gateway.hub_natgw.id
-    description       = "Default route via Internet Gateway"
+    network_entity_id = local.opnsense_primary_private_ip_id
+    description       = "Default route via OPNsense Firewall"
     destination       = "0.0.0.0/0"
     destination_type  = "CIDR_BLOCK"
   }
@@ -70,7 +70,12 @@ resource "oci_core_route_table" "hub_private_subnet_route_table" {
   }
 }
 
-# Hub public public route table
+resource "oci_core_route_table_attachment" "private_subnet_route_table_attachment" {
+  subnet_id      = oci_core_subnet.hub_subnets["private"].id
+  route_table_id = oci_core_route_table.hub_private_subnet_route_table.id
+}
+
+# Hub public subnet route table
 resource "oci_core_route_table" "hub_public_subnet_route_table" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
