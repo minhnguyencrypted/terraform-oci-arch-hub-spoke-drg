@@ -49,6 +49,32 @@ module "hub_opnsense_public_nsg" {
       icmp_options = {
         type = "8"
       }
+    },
+    {
+      description = "Allow WireGuard ingress from any for dev WireGuard instance"
+      direction   = "INGRESS"
+      source      = "0.0.0.0/0"
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
+      port_ranges = {
+        destination_range = {
+          min = 51820
+          max = 51820
+        }
+      }
+    },
+    {
+      description = "Allow WireGuard ingress from any for prod WireGuard instance"
+      direction   = "INGRESS"
+      source      = "0.0.0.0/0"
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
+      port_ranges = {
+        destination_range = {
+          min = 51821
+          max = 51821
+        }
+      }
     }
   ]
 }
