@@ -10,8 +10,7 @@ variable "opnsense_public_nsg_display_name" {
 
 # NSG for OPNsense private VNIC
 module "hub_opnsense_private_nsg" {
-  source = "./modules/nsg"
-
+  source         = "./modules/nsg"
   display_name   = var.opnsense_private_nsg_display_name
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
@@ -40,16 +39,6 @@ module "hub_opnsense_public_nsg" {
   compartment_id = var.network_compartment_id
   vcn_id         = oci_core_vcn.hub.id
   nsg_rules = [
-    {
-      description = "Allow ICMP Echo ingress from any"
-      direction   = "INGRESS"
-      source      = "0.0.0.0/0"
-      source_type = "CIDR_BLOCK"
-      protocol    = "1"
-      icmp_options = {
-        type = "8"
-      }
-    },
     {
       description = "Allow WireGuard ingress from any for dev WireGuard instance"
       direction   = "INGRESS"
