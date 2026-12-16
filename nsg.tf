@@ -67,3 +67,103 @@ module "hub_opnsense_public_nsg" {
     }
   ]
 }
+
+# NSG for Hub Resolver endpoints
+module "hub_dns_resolver_nsg" {
+  source = "./modules/nsg"
+
+  display_name   = "hub-dns-resolver-nsg"
+  compartment_id = var.network_compartment_id
+  vcn_id         = oci_core_vcn.hub.id
+  nsg_rules = concat([{
+    description = "Allow ingress DNS queries from inside the VCN itself"
+    direction   = "INGRESS"
+    source      = var.hub_cidr_block
+    source_type = "CIDR_BLOCK"
+    protocol    = "17"
+    port_ranges = {
+      destination_range = {
+        min = 53
+        max = 53
+      }
+    } }], [
+    for k, v in var.spoke_vcns : {
+      description = "Allow ingress DNS queries from ${k} VCN"
+      direction   = "INGRESS"
+      source      = v.spoke_cidr_block
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
+      port_ranges = {
+        destination_range = {
+          min = 53
+          max = 53
+        }
+      }
+    }
+    ], [
+    for k, v in var.spoke_vcns : {
+      description      = "Allow egress DNS queries to ${k} VCN"
+      direction        = "EGRESS"
+      destination      = v.spoke_cidr_block
+      destination_type = "CIDR_BLOCK"
+      protocol         = "17"
+      port_ranges = {
+        destination_range = {
+          min = 53
+          max = 53
+        }
+      }
+    }
+  ])
+}
+
+# NSG for Spoke Resolver endpoints
+module "spoke_dns_resolver_nsg" {
+  source   = "./modules/nsg"
+  for_each = var.spoke_vcns
+
+  display_name   = "${each.key}-dns-resolver-nsg"
+  compartment_id = var.network_compartment_id
+  vcn_id         = oci_core_vcn.spokes[each.key].id
+  nsg_rules = [
+    {
+      description = "Allow ingress DNS queries from Hub VCN"
+      direction   = "INGRESS"
+      source      = var.hub_cidr_block
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
+      port_ranges = {
+        destination_range = {
+          min = 53
+          max = 53
+        }
+      }
+    },
+    {
+      description      = "Allow egress DNS queries to Hub VCN"
+      direction        = "EGRESS"
+      destination      = var.hub_cidr_block
+      destination_type = "CIDR_BLOCK"
+      protocol         = "17"
+      port_ranges = {
+        destination_range = {
+          min = 53
+          max = 53
+        }
+      }
+    },
+    {
+      description = "Allow ingress DNS queries from inside the VCN itself"
+      direction   = "INGRESS"
+      source      = var.spoke_vcns[each.key].spoke_cidr_block
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
+      port_ranges = {
+        destination_range = {
+          min = 53
+          max = 53
+        }
+      }
+    }
+  ]
+}
