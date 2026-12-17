@@ -15,7 +15,7 @@ resource "oci_dns_resolver_endpoint" "hub_listener" {
   subnet_id     = oci_core_subnet.hub_subnets["private"].id
   is_listening  = true
   is_forwarding = false
-  # nsg_ids       = [oci_core_network_security_group.dns_listener.id]
+  nsg_ids       = [module.hub_dns_resolver_nsg.nsg_id]
 }
 
 resource "oci_dns_resolver_endpoint" "hub_forwarder" {
@@ -25,6 +25,7 @@ resource "oci_dns_resolver_endpoint" "hub_forwarder" {
   subnet_id     = oci_core_subnet.hub_subnets["private"].id
   is_forwarding = true
   is_listening  = false
+  nsg_ids       = [module.hub_dns_resolver_nsg.nsg_id]
 }
 
 # Spoke DNS Endpoints
@@ -36,6 +37,7 @@ resource "oci_dns_resolver_endpoint" "spoke_forwarders" {
   subnet_id     = oci_core_subnet.spoke_subnets["${each.key}.workload"].id
   is_forwarding = true
   is_listening  = false
+  nsg_ids       = [module.spoke_dns_resolver_nsg[each.key].nsg_id]
 }
 
 resource "oci_dns_resolver_endpoint" "spoke_listeners" {
@@ -47,7 +49,7 @@ resource "oci_dns_resolver_endpoint" "spoke_listeners" {
   subnet_id     = oci_core_subnet.spoke_subnets["${each.key}.workload"].id
   is_listening  = true
   is_forwarding = false
-  # nsg_ids       = [oci_core_network_security_group.dns_listener.id]
+  nsg_ids       = [module.spoke_dns_resolver_nsg[each.key].nsg_id]
 }
 
 # Hub DNS Resolver
