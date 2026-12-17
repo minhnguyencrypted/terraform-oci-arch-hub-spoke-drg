@@ -8,6 +8,12 @@ variable "opnsense_public_nsg_display_name" {
   type        = string
 }
 
+variable "wireguard_cidr_blocks" {
+  description = "Maps of CIDR Blocks used by WireGuard instances on OPNsense"
+  type        = map(string)
+  default     = {}
+}
+
 # NSG for OPNsense private VNIC
 module "hub_opnsense_private_nsg" {
   source         = "./modules/nsg"
@@ -107,6 +113,20 @@ module "hub_dns_resolver_nsg" {
       destination      = v.spoke_cidr_block
       destination_type = "CIDR_BLOCK"
       protocol         = "17"
+      port_ranges = {
+        destination_range = {
+          min = 53
+          max = 53
+        }
+      }
+    }
+    ], [
+    for k, v in var.wireguard_cidr_blocks : {
+      description = "Allow ingress DNS queries from ${k} WireGuard instance"
+      direction   = "INGRESS"
+      source      = v
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
       port_ranges = {
         destination_range = {
           min = 53
