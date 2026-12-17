@@ -56,6 +56,10 @@ variable "hub_subnets" {
 variable "spoke_vcns" {
   description = "Map of Spoke VCN configurations"
   type = map(object({
+    spoke_dns_resolver_endpoints = object({
+      listener  = string
+      forwarder = string
+    })
     spoke_display_name = string
     spoke_cidr_block   = string
     spoke_dns_label    = string

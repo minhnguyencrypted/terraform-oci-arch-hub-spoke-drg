@@ -74,7 +74,7 @@ module "hub_opnsense_public_nsg" {
   ]
 }
 
-# NSG for Hub Resolver endpoints
+# NSG for Hub DNS Resolver endpoints
 module "hub_dns_resolver_nsg" {
   source = "./modules/nsg"
 
@@ -94,9 +94,9 @@ module "hub_dns_resolver_nsg" {
       }
     } }], [
     for k, v in var.spoke_vcns : {
-      description = "Allow ingress DNS queries from ${k} VCN"
+      description = "Allow ingress DNS queries forwarded from ${k} VCN's resolver forwarder"
       direction   = "INGRESS"
-      source      = v.spoke_cidr_block
+      source      = "${v.spoke_dns_resolver_endpoints.forwarder}/32"
       source_type = "CIDR_BLOCK"
       protocol    = "17"
       port_ranges = {
@@ -108,9 +108,9 @@ module "hub_dns_resolver_nsg" {
     }
     ], [
     for k, v in var.spoke_vcns : {
-      description      = "Allow egress DNS queries to ${k} VCN"
+      description      = "Allow egress DNS queries forwarded to ${k} VCN's resolver listener"
       direction        = "EGRESS"
-      destination      = v.spoke_cidr_block
+      destination      = "${v.spoke_dns_resolver_endpoints.forwarder}/32"
       destination_type = "CIDR_BLOCK"
       protocol         = "17"
       port_ranges = {
@@ -147,9 +147,9 @@ module "spoke_dns_resolver_nsg" {
   vcn_id         = oci_core_vcn.spokes[each.key].id
   nsg_rules = [
     {
-      description = "Allow ingress DNS queries from Hub VCN"
+      description = "Allow ingress DNS queries forwarded from Hub VCN's resolver forwarder"
       direction   = "INGRESS"
-      source      = var.hub_cidr_block
+      source      = "${var.hub_dns_resolver_endpoints.forwarder}/32"
       source_type = "CIDR_BLOCK"
       protocol    = "17"
       port_ranges = {
@@ -160,9 +160,9 @@ module "spoke_dns_resolver_nsg" {
       }
     },
     {
-      description      = "Allow egress DNS queries to Hub VCN"
+      description      = "Allow egress DNS queries forwarded to Hub VCN's resolver listener"
       direction        = "EGRESS"
-      destination      = var.hub_cidr_block
+      destination      = "${var.hub_dns_resolver_endpoints.listener}/32"
       destination_type = "CIDR_BLOCK"
       protocol         = "17"
       port_ranges = {
